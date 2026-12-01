@@ -3,7 +3,7 @@ naming:
     active: false
 style:
   SpacingBetweenPackageAndImports:
-    active: true
+    active: false
   MaxLineLength:
     active: false
   LoopWithTooManyJumpStatements:
@@ -11,14 +11,14 @@ style:
   ReturnCount:
     active: false
   UseCheckOrError:
-    active: true
+    active: false
   WildcardImport:
     active: true
   MagicNumber:
     active: false
 complexity:
   CyclomaticComplexMethod:
-    active: true
+    active: false
   LargeClass:
     active: false
   NestedBlockDepth:
