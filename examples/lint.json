@@ -1,4 +1,3 @@
 {
-  "identifier_format": "camel case",
-    "enforce-spacing-around-equals": true
+  "identifier_format": "camel case"
 }

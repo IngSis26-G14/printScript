@@ -13,7 +13,15 @@ internal object FormattingDifferences {
             while (originalIndex < source.length && source[originalIndex].isWhitespace()) originalIndex++
             while (formattedIndex < formatted.length && formatted[formattedIndex].isWhitespace()) formattedIndex++
             if (source.substring(start, originalIndex) != formatted.substring(expectedStart, formattedIndex)) {
-                issues.add(EditorIssue(start, originalIndex, "Formatting differs from the configured rules", false, true))
+                issues.add(
+                    EditorIssue(
+                        start,
+                        originalIndex,
+                        "Formatting differs from the configured rules",
+                        false,
+                        true,
+                    ),
+                )
             }
             val original = source.getOrNull(originalIndex)
             val expected = formatted.getOrNull(formattedIndex)
