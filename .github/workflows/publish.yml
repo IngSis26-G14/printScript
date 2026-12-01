@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       module:
-        description: 'Módulo a publicar'
+        description: 'Module to publish (leave empty to publish all modules)'
         required: false
-        default: 'printscript-parser'
+        default: ''
 
 permissions:
   contents: read
@@ -18,12 +18,12 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -34,8 +34,20 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Publish single module
-        run: ./gradlew :${{ github.event.inputs.module || 'printscript-parser' }}:publish
+      - name: Publish packages
+        shell: bash
+        run: |
+          if [[ -n "$MODULE" ]]; then
+            if [[ ! "$MODULE" =~ ^printscript-[a-z]+$ ]]; then
+              echo "Invalid module name: $MODULE" >&2
+              exit 1
+            fi
+            ./gradlew ":${MODULE}:publish" -PreleaseVersion="$RELEASE_VERSION"
+          else
+            ./gradlew publish -PreleaseVersion="$RELEASE_VERSION"
+          fi
         env:
+          RELEASE_VERSION: 1.1.${{ github.run_number }}
+          MODULE: ${{ github.event.inputs.module }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

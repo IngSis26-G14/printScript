@@ -7,6 +7,8 @@ plugins {
 
 repositories { mavenCentral() }
 
+group = "io.github.ingsis26-g14"
+
 dependencies { testImplementation(kotlin("test")) }
 
 tasks.test { useJUnitPlatform() }

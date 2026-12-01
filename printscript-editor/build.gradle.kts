@@ -2,7 +2,7 @@ plugins {
     id("shared-build-config")
 }
 
-version = "1.0-SNAPSHOT"
+version = providers.gradleProperty("releaseVersion").getOrElse("1.0-SNAPSHOT")
 
 dependencies {
     implementation(project(":printscript-cli"))
