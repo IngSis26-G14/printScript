@@ -112,13 +112,6 @@ class PrintScriptV11InterpreterTest {
         assertContains(result.diagnostics.single().message, "must be a boolean")
     }
 
-    @Test
-    fun `version 1_0 rejects version 1_1 ASTs before side effects`() {
-        val result = run("println(readInput('prompt'));", version = "1.0")
-        assertTrue(result.output.isEmpty())
-        assertContains(result.diagnostics.single().message, "requires PrintScript 1.1")
-    }
-
     private fun assertSuccess(result: Result, expected: List<String>) {
         assertTrue(result.diagnostics.isEmpty(), result.diagnostics.joinToString { it.format() })
         assertEquals(expected, result.output)
@@ -128,7 +121,6 @@ class PrintScriptV11InterpreterTest {
         source: String,
         lines: List<String> = emptyList(),
         env: Map<String, String> = emptyMap(),
-        version: String = "1.1",
     ): Result {
         val tokens = PrintScriptLexer().lex("1.1", source.asSequence()).map {
             when (it) {
@@ -159,7 +151,7 @@ class PrintScriptV11InterpreterTest {
             override fun read(key: String): Option<Value> =
                 env[key]?.let { Option.Some(StringValue(it)) } ?: Option.None
         }
-        val diagnostics = DefaultPrintScriptInterpreter().interpret(version, nodes, inputReader, writer, envReader).toList()
+        val diagnostics = DefaultPrintScriptInterpreter().interpret(nodes, inputReader, writer, envReader).toList()
         return Result(output, diagnostics)
     }
 

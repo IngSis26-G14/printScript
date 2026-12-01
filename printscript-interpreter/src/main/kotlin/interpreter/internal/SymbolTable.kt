@@ -9,29 +9,18 @@ internal data class Variable(
     val isMutable: Boolean,
 )
 
-internal interface SymbolTable {
-    fun find(name: String): Variable?
-
-    fun declare(name: String, type: ValueType, value: Value?, isMutable: Boolean = true): Boolean
-
-    fun assign(name: String, value: Value): Boolean
-}
-
-internal class InMemorySymbolTable : SymbolTable {
+// StatementExecutor validates declarations and assignments before updating this state.
+internal class SymbolTable {
     private val variables = mutableMapOf<String, Variable>()
 
-    override fun find(name: String): Variable? = variables[name]
+    fun find(name: String): Variable? = variables[name]
 
-    override fun declare(name: String, type: ValueType, value: Value?, isMutable: Boolean): Boolean {
-        if (name in variables) return false
+    fun declare(name: String, type: ValueType, value: Value?, isMutable: Boolean) {
         variables[name] = Variable(type, value, isMutable)
-        return true
     }
 
-    override fun assign(name: String, value: Value): Boolean {
-        val current = variables[name] ?: return false
-        if (!current.isMutable) return false
+    fun assign(name: String, value: Value) {
+        val current = checkNotNull(variables[name]) { "Assignment must refer to a declared variable" }
         variables[name] = current.copy(value = value)
-        return true
     }
 }

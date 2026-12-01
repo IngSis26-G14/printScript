@@ -76,8 +76,8 @@ internal class StatementExecutor(
 
     private fun assign(node: Node): Diagnostic? {
         val children = children(node) ?: return malformed(node)
-        val name = children.firstOrNull { it.type == IdentifierNode }?.let(::leafText) ?: return malformed(node)
         val identifier = children.firstOrNull { it.type == IdentifierNode } ?: return malformed(node)
+        val name = leafText(identifier) ?: return malformed(node)
         val variable = symbols.find(name) ?: return InterpreterDiagnostic(
             "Variable '$name' is not declared",
             span = identifier.span,
@@ -114,7 +114,7 @@ internal class StatementExecutor(
         val text = if (expression == null) {
             ""
         } else {
-            when (val result = evaluator.evaluate(expression)) {
+            when (val result = evaluator.evaluate(expression, StringValueType)) {
                 is EvaluationResult.Failure -> return result.diagnostic
                 is EvaluationResult.Success -> result.value.format()
             }
@@ -126,9 +126,10 @@ internal class StatementExecutor(
     private fun conditional(node: Node): Diagnostic? {
         val children = children(node) ?: return malformed(node)
         val condition = children.getOrNull(2) ?: return malformed(node)
-        val result = evaluator.evaluate(condition, BooleanValueType)
-        if (result is EvaluationResult.Failure) return result.diagnostic
-        val value = (result as EvaluationResult.Success).value
+        val value = when (val result = evaluator.evaluate(condition, BooleanValueType)) {
+            is EvaluationResult.Failure -> return result.diagnostic
+            is EvaluationResult.Success -> result.value
+        }
         if (value !is BooleanValue) {
             return InterpreterDiagnostic("If condition must be a boolean", span = condition.span)
         }

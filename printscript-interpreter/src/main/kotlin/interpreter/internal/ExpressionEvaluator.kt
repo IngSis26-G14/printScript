@@ -29,7 +29,7 @@ internal class ExpressionEvaluator(
     private val symbols: SymbolTable,
     private val reader: RuntimeReader,
 ) {
-    fun evaluate(node: Node, expectedType: ValueType = StringValueType): EvaluationResult = when (node.type) {
+    fun evaluate(node: Node, expectedType: ValueType): EvaluationResult = when (node.type) {
         NumberLiteralNode, BooleanLiteralNode -> literal(node)
         StringLiteralNode -> stringLiteral(node)
         IdentifierNode -> identifier(node)
@@ -43,9 +43,10 @@ internal class ExpressionEvaluator(
     private fun read(node: Node, expectedType: ValueType): EvaluationResult {
         val children = (node as? Node.Composite)?.children?.toList() ?: return malformed(node)
         val argument = children.getOrNull(2) ?: return malformed(node)
-        val result = evaluate(argument, StringValueType)
-        if (result is EvaluationResult.Failure) return result
-        val value = (result as EvaluationResult.Success).value
+        val value = when (val result = evaluate(argument, StringValueType)) {
+            is EvaluationResult.Failure -> return result
+            is EvaluationResult.Success -> result.value
+        }
         if (value !is StringValue) return failure("Read argument must be a string", span = argument.span)
         return reader.read(node, value.value, expectedType)
     }
@@ -85,9 +86,10 @@ internal class ExpressionEvaluator(
     private fun unary(node: Node): EvaluationResult {
         val children = (node as? Node.Composite)?.children?.toList() ?: return malformed(node)
         if (children.size != 2) return malformed(node)
-        val operand = evaluate(children[1], NumberValueType)
-        if (operand is EvaluationResult.Failure) return operand
-        val value = (operand as EvaluationResult.Success).value
+        val value = when (val result = evaluate(children[1], NumberValueType)) {
+            is EvaluationResult.Failure -> return result
+            is EvaluationResult.Success -> result.value
+        }
         return when (children[0].type) {
             PlusNode -> numericUnary(value, 1, children[1].span)
             MinusNode -> numericUnary(value, -1, children[1].span)
@@ -105,15 +107,15 @@ internal class ExpressionEvaluator(
         val children = (node as? Node.Composite)?.children?.toList() ?: return malformed(node)
         if (children.size != 3) return malformed(node)
         val operandType = if (children[1].type == PlusNode) expectedType else NumberValueType
-        val left = evaluate(children[0], operandType)
-        if (left is EvaluationResult.Failure) return left
-        val right = evaluate(children[2], operandType)
-        if (right is EvaluationResult.Failure) return right
-        return applyBinary(
-            (left as EvaluationResult.Success).value,
-            children[1],
-            (right as EvaluationResult.Success).value,
-        )
+        val left = when (val result = evaluate(children[0], operandType)) {
+            is EvaluationResult.Failure -> return result
+            is EvaluationResult.Success -> result.value
+        }
+        val right = when (val result = evaluate(children[2], operandType)) {
+            is EvaluationResult.Failure -> return result
+            is EvaluationResult.Success -> result.value
+        }
+        return applyBinary(left, children[1], right)
     }
 
     private fun applyBinary(left: Value, operator: Node, right: Value): EvaluationResult {

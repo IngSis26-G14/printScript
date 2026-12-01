@@ -85,21 +85,6 @@ class DefaultPrintScriptInterpreterTest {
         assertEquals(listOf("Ada"), output.values)
     }
 
-    @Test
-    fun `reports unsupported versions before consuming nodes`() {
-        val output = RecordingOutput()
-        val diagnostics = DefaultPrintScriptInterpreter().interpret(
-            "2.0",
-            emptySequence(),
-            EmptyInput,
-            output,
-            EmptyEnv,
-        ).toList()
-
-        assertEquals(1, diagnostics.size)
-        assertEquals("Configuration", diagnostics.single().category.name)
-    }
-
     private fun interpret(source: String, output: RecordingOutput): List<Diagnostic> {
         val tokenResults = PrintScriptLexer().lex("1.0", source.asSequence()).toList()
         val tokens = tokenResults.map {
@@ -116,7 +101,6 @@ class DefaultPrintScriptInterpreterTest {
             }
         }
         return DefaultPrintScriptInterpreter().interpret(
-            "1.0",
             nodes.asSequence(),
             EmptyInput,
             output,
