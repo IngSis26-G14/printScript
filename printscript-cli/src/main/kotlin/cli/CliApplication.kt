@@ -57,7 +57,7 @@ class CliApplication(
 
     private fun execute(arguments: CliArguments): Int {
         val source = FileInputReader(arguments.source)
-        val reporter = CliDiagnosticReporter(standardError)
+        val reporter = CliDiagnosticReporter(standardError, arguments.source)
         val parser = ProgressParser(
             delegate = PrintScriptParser(),
             totalCharacters = source.characterCount(),

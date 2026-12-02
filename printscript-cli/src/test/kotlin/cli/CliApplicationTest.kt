@@ -14,6 +14,51 @@ import kotlin.test.assertTrue
 
 class CliApplicationTest {
     @Test
+    fun `analysis validates configuration keys and values`() {
+        val source = sourceFile("println(1);")
+        for (json in listOf(
+            """{"unknown":true}""",
+            """{"identifier_format":"unsupported"}""",
+            """{"identifier_format":true}""",
+        )) {
+            val config = configFile(json)
+            val result = runCli("analyzing", source.toString(), "--config", config.toString())
+            assertEquals(1, result.exitCode, json)
+            assertTrue(result.error.isNotBlank())
+        }
+    }
+
+    @Test
+    fun `simple arguments preserve parentheses policy and version support`() {
+        val config = configFile("""{"mandatory-variable-or-literal-in-println":true}""")
+        for (expression in listOf("1", "'hello'", "true")) {
+            val source = sourceFile("println($expression);")
+            val result = runCli("analyzing", source.toString(), "-v", "1.1", "--config", config.toString())
+            assertEquals(0, result.exitCode, result.error)
+        }
+        for (expression in listOf("1 + 2", "(1)", "readInput('prompt')")) {
+            val source = sourceFile("println($expression);")
+            val result = runCli("analyzing", source.toString(), "-v", "1.1", "--config", config.toString())
+            assertEquals(1, result.exitCode)
+            assertContains(result.error, "println() must take")
+        }
+    }
+
+    @Test
+    fun `identifier diagnostics retain original multiline positions`() {
+        val source = sourceFile("let good: number = 1;\n\n  let Bad: number = 2;")
+        val config = configFile("""{"identifier_format":"camel case"}""")
+        val result = runCli("analyzing", source.toString(), "--config", config.toString())
+        assertEquals(1, result.exitCode)
+        assertContains(result.error, "Identifier 'Bad'")
+        assertContains(result.error, "3:7")
+        assertContains(result.error, "3 |   let Bad: number = 2;")
+        assertContains(result.error, "  |       ^^^")
+        val disabled = configFile("{}")
+        assertEquals(0, runCli("analyzing", source.toString(), "--config", disabled.toString()).exitCode)
+    }
+
+    @Test
     fun `formatted version 1_1 source validates and preserves execution`() {
         val source = sourceFile(
             "const enabled:boolean=readEnv('ENABLED');let n:number=readInput('number');" +

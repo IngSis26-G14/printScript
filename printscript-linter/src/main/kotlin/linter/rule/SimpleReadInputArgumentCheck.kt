@@ -1,38 +1,27 @@
-package linter.visitor
+package linter.rule
 
 import common.model.diagnostic.Diagnostic
 import common.model.diagnostic.severity.Warning
 import common.model.node.Node
 import common.model.node.ReadInputExpressionNode
-import common.model.value.NoneValue
-import common.model.value.Value
-import common.model.visitor.Visitor
-import common.model.visitor.VisitorTable
-import common.type.outcome.Outcome
 import linter.model.lint.Lint
 import linter.model.rule.MandatoryIdentifierOrLiteralInReadInputRule
 
-internal class MandatoryVariableOrLiteralInReadInputVisitor(
+internal class SimpleReadInputArgumentCheck(
     private val enforce: Boolean,
-) : Visitor {
+) : AstLintRule {
 
-    override fun visit(
-        node: Node.Leaf,
-        table: VisitorTable,
-    ): Outcome<Value, Diagnostic> = Outcome.Ok(node.value)
+    override fun check(
+        node: Node,
+    ): List<Diagnostic> {
+        if (!enforce) return emptyList()
 
-    override fun visit(
-        node: Node.Composite,
-        table: VisitorTable,
-    ): Outcome<Value, Diagnostic> {
-        if (!enforce) return Outcome.Ok(NoneValue)
-
-        if (node.type == ReadInputExpressionNode) {
+        if (node is Node.Composite && node.type == ReadInputExpressionNode) {
             if (node.children.size >= 3) {
                 val argument = node.children.toList()[2]
 
-                if (argument is Node.Composite) {
-                    return Outcome.Error(
+                if (argument.type !in simpleArgumentTypes) {
+                    return listOf(
                         Lint(
                             message = "readInput() must take an identifier or literal argument",
                             span = argument.span,
@@ -43,6 +32,6 @@ internal class MandatoryVariableOrLiteralInReadInputVisitor(
                 }
             }
         }
-        return Outcome.Ok(NoneValue)
+        return emptyList()
     }
 }

@@ -66,7 +66,7 @@ class PrintScriptV10GoldenTest {
     }
 
     @Test fun `test case 5`() {
-        val rules = listOf(Rule("mandatory-variable-or-literal-in-print", BooleanRuleValue(true)))
+        val rules = listOf(Rule("mandatory-variable-or-literal-in-println", BooleanRuleValue(true)))
         run("valid-println", rules)
     }
 }

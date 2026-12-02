@@ -2,9 +2,9 @@ package linter.table
 
 import common.model.rule.Rule
 import common.model.rule.RuleType
-import common.model.visitor.Visitor
+import linter.rule.AstLintRule
 
-internal interface VisitorFactory {
+internal interface RuleFactory {
     val ruleType: RuleType
-    fun create(rule: Rule): Visitor
+    fun create(rule: Rule): AstLintRule
 }

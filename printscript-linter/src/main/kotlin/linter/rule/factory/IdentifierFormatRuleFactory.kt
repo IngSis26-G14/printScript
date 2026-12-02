@@ -1,14 +1,14 @@
-package linter.visitor.factory
+package linter.rule.factory
 
 import common.model.rule.Rule
 import common.model.rule.RuleType
 import common.model.rule.StringRuleValue
-import common.model.visitor.Visitor
 import linter.model.rule.IdentifierFormatRule
-import linter.table.VisitorFactory
-import linter.visitor.IdentifierFormatVisitor
+import linter.rule.AstLintRule
+import linter.rule.IdentifierFormatCheck
+import linter.table.RuleFactory
 
-internal class IdentifierFormatVisitorFactory : VisitorFactory {
+internal class IdentifierFormatRuleFactory : RuleFactory {
     override val ruleType: RuleType = IdentifierFormatRule
 
     private val formatPatterns = mapOf(
@@ -16,9 +16,9 @@ internal class IdentifierFormatVisitorFactory : VisitorFactory {
         "camel case" to Regex("^[a-z][a-zA-Z0-9]*$"),
     )
 
-    override fun create(rule: Rule): Visitor {
+    override fun create(rule: Rule): AstLintRule {
         val format = (rule.value as StringRuleValue).value.lowercase()
-        val regex = formatPatterns[format] ?: Regex(".*")
-        return IdentifierFormatVisitor(format, regex)
+        val regex = formatPatterns[format] ?: throw IllegalArgumentException("Unknown identifier format '$format'")
+        return IdentifierFormatCheck(format, regex)
     }
 }
