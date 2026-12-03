@@ -113,10 +113,12 @@ class PrintScriptV11InterpreterTest {
     }
 
     @Test
-    fun `version 1_0 rejects version 1_1 ASTs before side effects`() {
-        val result = run("println(readInput('prompt'));", version = "1.0")
+    fun `version 1_0 table does not execute version 1_1 features`() {
+        val result = run("let n: number = 1; let flag: boolean = true; if (flag) { println('x'); }", version = "1.0")
         assertTrue(result.output.isEmpty())
-        assertContains(result.diagnostics.single().message, "requires PrintScript 1.1")
+        assertEquals(2, result.diagnostics.size)
+        assertContains(result.diagnostics[0].message, "Type 'boolean' is not supported")
+        assertContains(result.diagnostics[1].message, "Unsupported statement")
     }
 
     private fun assertSuccess(result: Result, expected: List<String>) {

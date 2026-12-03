@@ -86,6 +86,43 @@ class DefaultPrintScriptInterpreterTest {
     }
 
     @Test
+    fun `exact integer division prints an integer as in the assignment examples`() {
+        val output = RecordingOutput()
+        val diagnostics = interpret(
+            """
+            let a: number = 12;
+            let b: number = 4;
+            let c: number = a / b;
+            println("Result: " + c);
+            a = a / b;
+            println("Result: " + a);
+            """.trimIndent(),
+            output,
+        )
+
+        assertTrue(diagnostics.isEmpty())
+        assertEquals(listOf("Result: 3", "Result: 3"), output.values)
+    }
+
+    @Test
+    fun `integer arithmetic does not lose precision`() {
+        val output = RecordingOutput()
+        val diagnostics = interpret("println(16777217 + 0);", output)
+
+        assertTrue(diagnostics.isEmpty())
+        assertEquals(listOf("16777217"), output.values)
+    }
+
+    @Test
+    fun `division by zero stops execution`() {
+        val output = RecordingOutput()
+        val diagnostics = interpret("println(1 / 0); println(\"must not run\");", output)
+
+        assertEquals("Runtime", diagnostics.single().category.name)
+        assertTrue(output.values.isEmpty())
+    }
+
+    @Test
     fun `reports unsupported versions before consuming nodes`() {
         val output = RecordingOutput()
         val diagnostics = DefaultPrintScriptInterpreter().interpret(

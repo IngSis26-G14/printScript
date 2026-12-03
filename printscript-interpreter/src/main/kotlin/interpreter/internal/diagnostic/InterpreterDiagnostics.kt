@@ -27,7 +27,7 @@ data class InterpreterDiagnostic(
     }
 }
 
-data class ConfigurationDiagnostic(
+data class ConfigurationError(
     override val message: String,
 ) : Diagnostic {
     override val severity = Error

@@ -101,7 +101,7 @@ class CliApplicationTest {
         val result = runCli("execution", source.toString(), "--version", "1.0")
 
         assertEquals(0, result.exitCode)
-        assertEquals("result: 3.0", result.output.trim())
+        assertEquals("result: 3", result.output.trim())
     }
 
     @Test
@@ -255,8 +255,11 @@ class CliApplicationTest {
         )
 
         val exitCode = application.run(arrayOf(*arguments))
-        return CliResult(exitCode, outputBytes.toString(), errorBytes.toString())
+        // PrintStream uses the platform line separator; normalize so expectations hold on Windows too.
+        return CliResult(exitCode, outputBytes.toString().normalizeNewlines(), errorBytes.toString().normalizeNewlines())
     }
+
+    private fun String.normalizeNewlines(): String = replace("\r\n", "\n")
 
     private fun sourceFile(content: String): Path {
         val path = createTempFile(suffix = ".ps")
