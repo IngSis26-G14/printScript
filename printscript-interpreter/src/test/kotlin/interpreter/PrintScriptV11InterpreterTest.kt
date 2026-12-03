@@ -112,6 +112,15 @@ class PrintScriptV11InterpreterTest {
         assertContains(result.diagnostics.single().message, "must be a boolean")
     }
 
+    @Test
+    fun `version 1_0 table does not execute version 1_1 features`() {
+        val result = run("let n: number = 1; let flag: boolean = true; if (flag) { println('x'); }", version = "1.0")
+        assertTrue(result.output.isEmpty())
+        assertEquals(2, result.diagnostics.size)
+        assertContains(result.diagnostics[0].message, "Type 'boolean' is not supported")
+        assertContains(result.diagnostics[1].message, "Unsupported statement")
+    }
+
     private fun assertSuccess(result: Result, expected: List<String>) {
         assertTrue(result.diagnostics.isEmpty(), result.diagnostics.joinToString { it.format() })
         assertEquals(expected, result.output)
@@ -121,6 +130,7 @@ class PrintScriptV11InterpreterTest {
         source: String,
         lines: List<String> = emptyList(),
         env: Map<String, String> = emptyMap(),
+        version: String = "1.1",
     ): Result {
         val tokens = PrintScriptLexer().lex("1.1", source.asSequence()).map {
             when (it) {
@@ -151,7 +161,7 @@ class PrintScriptV11InterpreterTest {
             override fun read(key: String): Option<Value> =
                 env[key]?.let { Option.Some(StringValue(it)) } ?: Option.None
         }
-        val diagnostics = DefaultPrintScriptInterpreter().interpret(nodes, inputReader, writer, envReader).toList()
+        val diagnostics = DefaultPrintScriptInterpreter().interpret(version, nodes, inputReader, writer, envReader).toList()
         return Result(output, diagnostics)
     }
 

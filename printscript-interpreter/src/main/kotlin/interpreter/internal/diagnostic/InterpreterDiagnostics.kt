@@ -2,6 +2,7 @@ package interpreter.internal.diagnostic
 
 import common.model.diagnostic.Diagnostic
 import common.model.diagnostic.category.Category
+import common.model.diagnostic.category.Configuration
 import common.model.diagnostic.severity.Error
 import common.model.span.Span
 
@@ -24,4 +25,11 @@ data class InterpreterDiagnostic(
         val location = span?.let { "${it.format()} -> " }.orEmpty()
         return "$location${severity.name} (${category.name}): $message"
     }
+}
+
+data class ConfigurationError(
+    override val message: String,
+) : Diagnostic {
+    override val severity = Error
+    override val category = Configuration
 }

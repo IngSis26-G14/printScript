@@ -30,6 +30,7 @@ class ExecutionRunner(
             .onError(reporter, flag)
 
         val diagnostics = interpreter.interpret(
+            version = version,
             nodes = nodes.takeWhile { !flag.hasError },
             input = input,
             output = output,

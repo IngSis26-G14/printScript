@@ -101,7 +101,7 @@ class CliApplicationTest {
         val result = runCli("execution", source.toString(), "--version", "1.0")
 
         assertEquals(0, result.exitCode)
-        assertEquals("result: 3.0", result.output.trim())
+        assertEquals("result: 3", result.output.trim())
     }
 
     @Test
