@@ -1,13 +1,13 @@
 package linter.table
 
-import linter.model.rule.SpacingAroundEqualsRule
-import linter.visitor.factory.SpacingAroundEqualsVisitorFactory
 import linter.model.rule.IdentifierFormatRule
 import linter.model.rule.MandatoryIdentifierOrLiteralInPrintlnRule
 import linter.model.rule.MandatoryIdentifierOrLiteralInReadInputRule
+import linter.model.rule.SpacingAroundEqualsRule
 import linter.visitor.factory.IdentifierFormatVisitorFactory
 import linter.visitor.factory.MandatoryIdentifierOrLiteralInPrintlnRuleFactory
 import linter.visitor.factory.MandatoryIdentifierOrLiteralInReadInputVisitorFactory
+import linter.visitor.factory.SpacingAroundEqualsVisitorFactory
 
 internal object PrintScriptV10 : VisitorTableBuilder {
     override val factories: Map<String, VisitorFactory> = mapOf(

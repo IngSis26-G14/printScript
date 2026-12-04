@@ -244,9 +244,17 @@ class CliApplicationTest {
     fun `analysis requires exactly one space on both sides of assignment`() {
         val config = configFile("""{"enforce-spacing-around-equals":true}""")
         for (version in listOf("1.0", "1.1")) {
-            for ((spacing, expected) in listOf(" = " to 0, "=" to 1, " =" to 1, "= " to 1,
-                "  = " to 1, " =  " to 1, "\t= " to 1, " =\n" to 1)) {
-                val source = sourceFile("let n: number${spacing}(1 + 2); n${spacing}3;")
+            for ((spacing, expected) in listOf(
+                " = " to 0,
+                "=" to 1,
+                " =" to 1,
+                "= " to 1,
+                "  = " to 1,
+                " =  " to 1,
+                "\t= " to 1,
+                " =\n" to 1,
+            )) {
+                val source = sourceFile("let n: number$spacing(1 + 2); n${spacing}3;")
                 val result = runCli("analyzing", source.toString(), "-v", version, "-c", config.toString())
                 assertEquals(expected, result.exitCode, result.error)
                 if (expected == 1) assertContains(result.error, "SpacingAroundEqualsRule")
