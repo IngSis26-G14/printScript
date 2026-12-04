@@ -17,25 +17,20 @@ The CLI supports `validation`, `execution`, `formatting`, and `analyzing`.
 Formatting writes to standard output; it does not overwrite the source file.
 See the [CLI guide](printscript-cli/README.md) for arguments and exit codes.
 
-## Short commands
+## Analyze and format
 
 From the repository root, with JDK 17:
 
 ```shell
-make lint
-make format
+./gradlew :printscript-cli:installDist
+printscript-cli/build/install/printscript-cli/bin/printscript-cli analyzing examples/program.ps --version 1.0 --config examples/lint.json
+printscript-cli/build/install/printscript-cli/bin/printscript-cli formatting examples/program.ps --version 1.0 --config examples/format.json
 ```
 
-Both use `examples/program.ps`. `make lint` reads `examples/lint.json`;
-`make format` reads `examples/format.json` and updates the source file only after
-formatting succeeds. The CLI distribution is built automatically.
-
-```shell
-make format FILE=examples/v1.1.ps VERSION=1.1
-make lint FILE=examples/program.ps LINT_CONFIG=examples/lint.json
-```
-
-Use `FORMAT_CONFIG=path/to/format.json` to select another formatter configuration.
+Both commands use `examples/program.ps`. Analysis reads `examples/lint.json`;
+formatting reads `examples/format.json` and writes the result to standard output.
+Change the source path, `--version`, or `--config` to use another file, language
+version, or configuration.
 
 ## IntelliJ editor support
 
