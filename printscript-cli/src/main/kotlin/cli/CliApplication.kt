@@ -3,6 +3,7 @@ package cli
 import Parser
 import common.io.reader.input.InputReader
 import common.io.reporter.DiagnosticReporter
+import common.io.writer.OutputWriter
 import formatter.FormatterRunner
 import formatter.PrintScriptFormatter
 import interpreter.DefaultPrintScriptInterpreter
@@ -140,15 +141,24 @@ class CliApplication(
         arguments: CliArguments,
         source: InputReader,
         parser: Parser,
-        reporter: DiagnosticReporter,
+        reporter: CliDiagnosticReporter,
     ) {
+        val formatted = StringBuilder()
         FormatterRunner(PrintScriptLexer(), parser, PrintScriptFormatter()).run(
             version = arguments.version,
             source = source,
-            target = FormattedOutputWriter(standardOutput),
+            target = object : OutputWriter {
+                override fun write(input: Sequence<String>) {
+                    input.forEach { formatted.append(it) }
+                }
+            },
             config = JsonConfigReader(checkNotNull(arguments.config)),
             reporter = reporter,
         )
+        if (!reporter.hasDiagnostics) {
+            Files.writeString(arguments.source, formatted)
+            standardOutput.print(formatted)
+        }
     }
 
     private companion object {

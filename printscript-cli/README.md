@@ -46,10 +46,9 @@ is written to standard output. Exit codes are `0` for success, `1` when a
 diagnostic is found, `2` for invalid arguments, `3` for filesystem errors,
 and `70` for an unexpected I/O failure.
 
-Formatting writes source text to standard output, preserving exactly the newlines
-produced by the formatter. The input file is not modified. Use a different output
-file when redirecting the result. An empty JSON object preserves the source
-formatting.
+Formatting updates the input file after formatting succeeds and also prints the
+formatted source to standard output. Syntax or configuration errors leave the
+input file unchanged. An empty JSON object preserves the source formatting.
 
 Example `format.json` for version 1.1:
 

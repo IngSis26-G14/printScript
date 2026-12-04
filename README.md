@@ -14,7 +14,7 @@ printscript-cli/build/install/printscript-cli/bin/printscript-cli execution exam
 ```
 
 The CLI supports `validation`, `execution`, `formatting`, and `analyzing`.
-Formatting writes to standard output; it does not overwrite the source file.
+Formatting updates the source file after successful formatting and prints the result.
 See the [CLI guide](printscript-cli/README.md) for arguments and exit codes.
 
 ## Analyze and format
@@ -28,7 +28,8 @@ printscript-cli/build/install/printscript-cli/bin/printscript-cli formatting exa
 ```
 
 Both commands use `examples/program.ps`. Analysis reads `examples/lint.json`;
-formatting reads `examples/format.json` and writes the result to standard output.
+formatting reads `examples/format.json`, updates the source file on success, and
+prints the result to standard output.
 Change the source path, `--version`, or `--config` to use another file, language
 version, or configuration.
 

@@ -179,6 +179,18 @@ class CliApplicationTest {
         val result = runCli("formatting", source.toString(), "-v", "1.1", "-c", config.toString())
         assertEquals(0, result.exitCode, result.error)
         assertEquals("if(flag) {\n\n  println(1);\n}else {\n\n  println(2);\n}", result.output)
+        assertEquals(result.output, Files.readString(source))
+    }
+
+    @Test
+    fun `formatting preserves the source when a later statement fails`() {
+        val original = "println(1);println(2)"
+        val source = sourceFile(original)
+        val config = configFile("{}")
+        val result = runCli("formatting", source.toString(), "-c", config.toString())
+        assertEquals(1, result.exitCode)
+        assertEquals(original, Files.readString(source))
+        assertEquals("", result.output)
     }
 
     @Test
@@ -193,6 +205,7 @@ class CliApplicationTest {
         val configuration = runCli("formatting", source.toString(), "-c", config.toString())
         assertEquals(1, configuration.exitCode)
         assertContains(configuration.error, "must be 0, 1, or 2")
+        assertEquals("println(1)", Files.readString(source))
     }
 
     @Test
