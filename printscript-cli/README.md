@@ -1,6 +1,7 @@
 # PrintScript CLI
 
-Build the command-line distribution with Java 17:
+From the repository root, build the command-line distribution with Java 17
+(run this again after changing the CLI):
 
 ```shell
 ./gradlew :printscript-cli:installDist
@@ -15,16 +16,16 @@ printscript-cli/build/install/printscript-cli/bin/printscript-cli
 ## Usage
 
 ```text
-printscript <operation> <source> [options]
+printscript-cli/build/install/printscript-cli/bin/printscript-cli <operation> <source> [options]
 ```
 
-Examples:
+Run these commands from the repository root:
 
 ```shell
-printscript validation examples/program.ps --version 1.0
-printscript execution examples/program.ps -v 1.0
-printscript analyzing examples/program.ps --config examples/lint.json
-printscript formatting examples/program.ps -v 1.1 --config examples/format.json
+printscript-cli/build/install/printscript-cli/bin/printscript-cli validation examples/program.ps --version 1.0
+printscript-cli/build/install/printscript-cli/bin/printscript-cli execution examples/program.ps -v 1.0
+printscript-cli/build/install/printscript-cli/bin/printscript-cli analyzing examples/program.ps --config examples/lint.json
+printscript-cli/build/install/printscript-cli/bin/printscript-cli formatting examples/program.ps -v 1.1 --config examples/format.json
 ```
 
 The version defaults to `1.0`. Versions `1.0` and `1.1` can be selected from
@@ -69,7 +70,7 @@ available rules and the meaning of blank lines around `println`.
 
 ## Linter rules
 
-Put these settings in the JSON file passed to `analyzing --config`. Only configured
+Put these settings in the JSON file selected with `--config` when running `analyzing`. Only configured
 rules run. Boolean rules are enabled by `true` and disabled by `false`. The linter
 reports diagnostics in the terminal and does not modify the source. The corrected
 examples below are manual fixes, not automatic linter output.
@@ -170,7 +171,7 @@ let value: string = readInput(prompt);
 
 ## Formatter rules
 
-Put these settings in the JSON file passed to `formatting --config`. Each example
+Put these settings in the JSON file selected with `--config` when running `formatting`. Each example
 uses only the displayed rule. On success, the command updates the input file and
 prints the result. Only configured rules run; `{}` preserves existing formatting.
 Rules marked `true only` may be omitted, but cannot be set to `false`.

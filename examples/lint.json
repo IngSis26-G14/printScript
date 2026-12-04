@@ -1,5 +1,5 @@
 {
   "identifier_format": "camel case",
-  "enforce-spacing-around-equals": true,
+  "enforce-spacing-around-equals": true
 
 }
