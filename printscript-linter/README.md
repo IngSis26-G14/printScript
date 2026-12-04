@@ -235,3 +235,12 @@ bloques `if` y `else` anidados, sin ejecutar el programa ni leer entrada.
 El CLI acepta este archivo con `analyzing fuente.ps -v 1.1 --config lint.json`.
 Las pruebas de integración del CLI cubren el recorrido anidado, ambas reglas de
 argumentos y su desactivación.
+
+## Espacios alrededor de asignaciones
+
+`"enforce-spacing-around-equals": true` exige exactamente un espacio ASCII antes
+y después del `=` en declaraciones `let`, `const` y reasignaciones, incluyendo
+bloques anidados. Disponible en 1.0 y 1.1 (con `const` en 1.1). Rechaza espacios
+ausentes o múltiples, tabs y saltos de línea junto al operador. No inspecciona
+el contenido de strings ni modifica el código. Con `false` o sin la clave,
+queda desactivada.

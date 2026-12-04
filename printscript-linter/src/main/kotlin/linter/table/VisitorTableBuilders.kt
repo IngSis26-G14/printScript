@@ -1,5 +1,7 @@
 package linter.table
 
+import linter.model.rule.SpacingAroundEqualsRule
+import linter.visitor.factory.SpacingAroundEqualsVisitorFactory
 import linter.model.rule.IdentifierFormatRule
 import linter.model.rule.MandatoryIdentifierOrLiteralInPrintlnRule
 import linter.model.rule.MandatoryIdentifierOrLiteralInReadInputRule
@@ -10,6 +12,7 @@ import linter.visitor.factory.MandatoryIdentifierOrLiteralInReadInputVisitorFact
 internal object PrintScriptV10 : VisitorTableBuilder {
     override val factories: Map<String, VisitorFactory> = mapOf(
         IdentifierFormatRule.signature to IdentifierFormatVisitorFactory(),
+        SpacingAroundEqualsRule.signature to SpacingAroundEqualsVisitorFactory(),
         MandatoryIdentifierOrLiteralInPrintlnRule.signature to
             MandatoryIdentifierOrLiteralInPrintlnRuleFactory(),
     )

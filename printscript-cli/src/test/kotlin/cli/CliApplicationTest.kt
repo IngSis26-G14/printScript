@@ -240,6 +240,61 @@ class CliApplicationTest {
         }
     }
 
+    @Test
+    fun `analysis requires exactly one space on both sides of assignment`() {
+        val config = configFile("""{"enforce-spacing-around-equals":true}""")
+        for (version in listOf("1.0", "1.1")) {
+            for ((spacing, expected) in listOf(" = " to 0, "=" to 1, " =" to 1, "= " to 1,
+                "  = " to 1, " =  " to 1, "\t= " to 1, " =\n" to 1)) {
+                val source = sourceFile("let n: number${spacing}(1 + 2); n${spacing}3;")
+                val result = runCli("analyzing", source.toString(), "-v", version, "-c", config.toString())
+                assertEquals(expected, result.exitCode, result.error)
+                if (expected == 1) assertContains(result.error, "SpacingAroundEqualsRule")
+            }
+        }
+    }
+
+    @Test
+    fun `assignment spacing handles nested const and ignores strings and disabled rules`() {
+        val enabled = configFile("""{"enforce-spacing-around-equals":true}""")
+        val source = sourceFile("let flag: boolean = true; if (flag) { const n: number=1; }")
+        val result = runCli("analyzing", source.toString(), "-v", "1.1", "-c", enabled.toString())
+        assertEquals(1, result.exitCode)
+        assertContains(result.error, "SpacingAroundEqualsRule")
+        for (json in listOf("{}", """{"enforce-spacing-around-equals":false}""")) {
+            val config = configFile(json)
+            assertEquals(0, runCli("analyzing", source.toString(), "-v", "1.1", "-c", config.toString()).exitCode)
+        }
+        val valid = sourceFile("let text: string = 'a=b';")
+        assertEquals(0, runCli("analyzing", valid.toString(), "-c", enabled.toString()).exitCode)
+        val invalid = configFile("""{"enforce-spacing-around-equals":"true"}""")
+        val rejected = runCli("analyzing", valid.toString(), "-c", invalid.toString())
+        assertEquals(1, rejected.exitCode)
+        assertContains(rejected.error, "invalid type")
+    }
+
+    @Test
+    fun `analysis displays source location and caret under assignment`() {
+        val source = sourceFile("let n: number=1;")
+        val config = configFile("""{"enforce-spacing-around-equals":true}""")
+        val result = runCli("analyzing", source.toString(), "-c", config.toString())
+        assertEquals(1, result.exitCode)
+        assertContains(result.error, "--> $source:1:14")
+        assertContains(result.error, "1 | let n: number=1;\n  |              ^")
+    }
+
+    @Test
+    fun `assignment diagnostics underline surplus spaces on both sides`() {
+        val source = sourceFile("let firstNumber: number  =  6;")
+        val config = configFile("""{"enforce-spacing-around-equals":true}""")
+        val result = runCli("analyzing", source.toString(), "-c", config.toString())
+        assertEquals(1, result.exitCode)
+        assertContains(result.error, "--> $source:1:25")
+        assertContains(result.error, "--> $source:1:28")
+        assertContains(result.error, "  | " + " ".repeat(24) + "^")
+        assertContains(result.error, "  | " + " ".repeat(27) + "^")
+    }
+
     private fun runCli(
         vararg arguments: String,
         input: String = "",

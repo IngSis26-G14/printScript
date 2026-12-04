@@ -7,6 +7,7 @@ import common.model.rule.Rule
 import common.model.visitor.VisitorTable
 import common.type.outcome.Outcome
 import linter.table.VisitorTableRegistry
+import linter.visitor.SpacingAroundEqualsVisitor
 
 class PrintScriptLinter : Linter {
 
@@ -45,6 +46,10 @@ class PrintScriptLinter : Linter {
     ): Sequence<Diagnostic> {
         return sequence {
             for (visitor in table.visitors) {
+                if (visitor is SpacingAroundEqualsVisitor && node is Node.Composite) {
+                    yieldAll(visitor.diagnostics(node))
+                    continue
+                }
                 val outcome = node.accept(visitor, table)
                 if (outcome is Outcome.Error) {
                     yield(outcome.error)

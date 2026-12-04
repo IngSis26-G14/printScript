@@ -16,3 +16,8 @@ data object MandatoryIdentifierOrLiteralInReadInputRule : RuleType {
     override val signature = "mandatory-variable-or-literal-in-readInput"
     override val name = "MandatoryIdentifierOrLiteralInReadInput"
 }
+
+data object SpacingAroundEqualsRule : RuleType {
+    override val signature = "enforce-spacing-around-equals"
+    override val name = "SpacingAroundEquals"
+}
