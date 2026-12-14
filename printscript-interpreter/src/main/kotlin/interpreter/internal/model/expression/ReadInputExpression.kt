@@ -19,7 +19,7 @@ internal class ReadInputExpression(
         node: Node,
         context: ExecutionContext,
     ): Outcome<String, Diagnostic> {
-        context.output.write(sequenceOf(argument))
+        context.output.writePrompt(argument)
         val line = context.input.read().joinToString("").removeSuffix("\n").removeSuffix("\r")
         return Outcome.Ok(line)
     }
